@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Proyecto X · Seguimiento de Ventas en Tiempo Real</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.5);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.5);
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(148, 163, 184, 0.7);
+      }
+    </style>
+  </head>
+  <body class="bg-slate-950 text-slate-100 antialiased">
+    <!-- Caja global de errores por si falla la carga inicial -->
+    <div
+      id="fatal-error-box"
+      style="display:none; position:fixed; inset:0; z-index:9999; background:#020617; color:#f8fafc; padding:24px; font-family:system-ui, sans-serif; overflow:auto;"
+    >
+      <div style="max-width:680px; margin:40px auto; border:1px solid rgba(244,63,94,0.5); background:#0f172a; border-radius:16px; padding:24px;">
+        <h2 style="margin:0 0 8px 0; color:#fb7185; font-size:18px; font-weight:700;">
+          Error al iniciar la aplicación
+        </h2>
+        <p style="margin:0 0 12px 0; color:#cbd5e1; font-size:14px;">
+          Se ha producido un problema al cargar los recursos o ejecutar el código:
+        </p>
+        <pre
+          id="fatal-error-details"
+          style="white-space:pre-wrap; word-break:break-word; background:#020617; border:1px solid #1e293b; border-radius:10px; padding:14px; font-size:12px; color:#fda4af; margin:0 0 16px 0;"
+        ></pre>
+        <button
+          onclick="window.location.reload()"
+          style="background:#4f46e5; color:#fff; border:none; border-radius:10px; padding:10px 16px; font-weight:600; font-size:13px; cursor:pointer;"
+        >
+          Recargar página
+        </button>
+      </div>
+    </div>
+
+    <div id="root">
+      <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-family:system-ui, sans-serif; font-size:14px;">
+        Iniciando aplicación...
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        function showFatalError(title, detail) {
+          var box = document.getElementById('fatal-error-box');
+          var pre = document.getElementById('fatal-error-details');
+          if (!box || !pre) return;
+          box.style.display = 'block';
+          var entry = '[' + title + ']\n' + detail;
+          pre.textContent = pre.textContent ? pre.textContent + '\n\n' + entry : entry;
+        }
+        window.__showFatalError = showFatalError;
+        window.addEventListener('error', function (e) {
+          var msg = e.message || 'Error de script';
+          var loc = e.filename ? '\nArchivo: ' + e.filename + ':' + e.lineno + ':' + e.colno : '';
+          showFatalError('Error JS', msg + loc);
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          var reason = e.reason && e.reason.stack ? e.reason.stack : String(e.reason);
+          showFatalError('Promesa rechazada', reason);
+        });
+      })();
+    </script>
+
+    <!-- Librerías UMD estables (sin importmap) -->
+    <script
+      crossorigin
+      src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"
+      onerror="window.__showFatalError('Carga CDN', 'No se pudo cargar React desde jsDelivr.')"
+    ></script>
+    <script
+      crossorigin
+      src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"
+      onerror="window.__showFatalError('Carga CDN', 'No se pudo cargar ReactDOM desde jsDelivr.')"
+    ></script>
+    <script
+      crossorigin
+      src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"
+      onerror="window.__showFatalError('Carga CDN', 'No se pudo cargar HTM desde jsDelivr.')"
+    ></script>
+    <script
+      crossorigin
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"
+      onerror="window.__showFatalError('Carga CDN', 'No se pudo cargar Supabase JS desde jsDelivr.')"
+    ></script>
+
+    <script
+      src="./config.js"
+      onerror="window.__showFatalError('Configuración', 'No se encontró el archivo web/config.js.')"
+    ></script>
+    <script
+      type="module"
+      src="./app.js"
+      onerror="window.__showFatalError('Módulo app.js', 'No se pudo cargar ./app.js (revisa la consola o los archivos subidos).')"
+    ></script>
+  </body>
+</html>
